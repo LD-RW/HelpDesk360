@@ -8,7 +8,7 @@ Baseline is the November 2026 revised mid-report, PMP 4, 5 and 12–18. The init
 | [x] 2 Operations | 1 | Serialize claims and transitions, persist clocks and outbox, authorize threaded mail. F03/05–08 must cover conflicts, pause, deadlines, replay and retry. |
 | [x] 3 Pilot features | 2 | Gate changes, reopen, auto-close, survey, publish articles, filter reports and audit. F09–13/16 and security isolation must pass. |
 | [x] 4 Interface | 1–3 | Deliver five responsive journeys, test typed build and browser interactions including mobile. |
-| [ ] 5 Delivery | 1–4 | Wire TLS, Keycloak, DB, worker, backup and CI. Rehearse clean start, login, restore and check coverage, load and accessibility. |
+| [x] 5 Delivery | 1–4 | Wire TLS, Keycloak, DB, worker, backup and CI. Rehearse clean start, login, restore and check coverage, load and accessibility. |
 | [ ] 6 Handover | 1–5 | Verify guide, trace tests, review risks and document release evidence and gaps. |
 | [ ] External acceptance | 6 | Sponsor decisions, independent network and outage exercise, 5 timed participants under 60 s in ≤3 screens, browser/AA review, security clearance, daily backup evidence, semester availability ≥99.5% 07–22 Amman, named on-call and sign-off. |
 
@@ -28,3 +28,4 @@ Keep the web client in web/, Django entry points and configuration in config/, t
 - Phase 2 passed 11 cumulative tests on PostgreSQL. Two connections produced one 200 and one 409. Dual workers, an exact-deadline response, pause/resume and forged or replayed mail passed. Test relay handoff is the sent timestamp in the recipient inbox.
 - Phase 3 passed 17 cumulative PostgreSQL tests with 87.62% statement coverage. Sample totals are 2,000 tickets, 200 open, 400 restricted and 1,600 visible to the ordinary manager.
 - Phase 4 passed TypeScript, formatting and production bundling. The 360 px to desktop journey with axe scans passed on Chromium, Firefox and WebKit. Actual Safari and Edge remain external checks.
+- Phase 5 local rehearsal passed on a clean clone, independent database restore, three browser engines and 200 concurrent requests per class. Hosted CI and external gates remain unverified. See the final report for audit and evidence limits.
