@@ -1,6 +1,6 @@
 from django.urls import path
 
-from desk import identity, views
+from desk import identity, knowledge, reporting, views
 from desk.workflow import ACTIONS
 
 urlpatterns = [
@@ -19,3 +19,22 @@ for action in ACTIONS:
     urlpatterns.append(
         path(f"api/tickets/<int:pk>/{action}", views.update, {"operation": action})
     )
+
+
+def health(request):
+    from django.db import connection
+    from django.http import JsonResponse
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM desk_ticket LIMIT 1")
+    return JsonResponse({"status": "ok"})
+
+
+urlpatterns.extend(
+    [
+        path("health", health),
+        path("api/dashboard", reporting.dashboard),
+        path("api/audit", reporting.audit),
+        path("api/articles", knowledge.articles),
+    ]
+)

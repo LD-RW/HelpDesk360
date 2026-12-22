@@ -4,7 +4,7 @@ from threading import Barrier
 
 import pytest
 from django.db import connections
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
 
 from desk.errors import Conflict
 from desk.intake import create
@@ -46,18 +46,6 @@ def test_f05_concurrent_claim(client_as, people, payload):
 
     assert sorted(race(claim)) == [200, 409]
     assert Event.objects.filter(action="assigned").count() == 1
-
-
-@pytest.fixture
-def work(people, payload, now):
-    t = create(people["student"], payload, now)
-    tech = people["tech-1"]
-    with pytest.raises(PermissionDenied):
-        mutate(
-            tech, t.pk, "assign", {"version": 1, "technician": people["tech-6"].pk}, now
-        )
-    mutate(tech, t.pk, "assign", {"version": 1, "technician": tech.pk}, now)
-    return mutate(tech, t.pk, "transitions", {"version": 2, "action": "start"}, now)
 
 
 def test_f06(work, people, client_as, now):

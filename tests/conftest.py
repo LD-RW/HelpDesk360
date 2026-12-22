@@ -2,9 +2,12 @@ from datetime import UTC, datetime
 
 import pytest
 from django.core.management import call_command
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.test import APIClient
 
+from desk.intake import create
 from desk.models import Category, Person
+from desk.workflow import mutate
 
 
 @pytest.fixture
@@ -37,3 +40,15 @@ def client_as(people):
         return c
 
     return client
+
+
+@pytest.fixture
+def work(people, payload, now):
+    t = create(people["student"], payload, now)
+    tech = people["tech-1"]
+    with pytest.raises(PermissionDenied):
+        mutate(
+            tech, t.pk, "assign", {"version": 1, "technician": people["tech-6"].pk}, now
+        )
+    mutate(tech, t.pk, "assign", {"version": 1, "technician": tech.pk}, now)
+    return mutate(tech, t.pk, "transitions", {"version": 2, "action": "start"}, now)
