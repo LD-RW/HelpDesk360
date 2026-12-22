@@ -1,0 +1,19 @@
+[project]
+name = "helpdesk360"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+ "Django>=5.2.10,<5.3", "djangorestframework>=3.16,<4", "psycopg[binary]>=3.2,<4",
+ "gunicorn>=23", "authlib>=1.6", "requests>=2.32", "pillow>=12","python-dateutil>=2.9"
+]
+
+[dependency-groups]
+dev = ["pytest","pytest-django","pytest-cov","ruff","pip-audit","httpx"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff.lint]
+extend-select = ["I","B"]
