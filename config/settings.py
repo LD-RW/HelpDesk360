@@ -48,3 +48,10 @@ REST_FRAMEWORK = {
 ISSUER = ORIGIN + "/id/realms/desk"
 OIDC_INTERNAL = os.getenv("OIDC_INTERNAL", ISSUER)
 OIDC_SECRET = os.environ["OIDC_SECRET"]
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"desk": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+}

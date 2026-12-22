@@ -118,3 +118,23 @@ def test_logout_revokes_local_session(people, monkeypatch):
     session.save()
     assert client.post("/auth/logout", secure=True).status_code == 302
     assert client.get("/api/me", secure=True).status_code == 401
+
+
+def test_valid_png_and_disallowed_tiff(people, payload):
+    from io import BytesIO
+
+    from PIL import Image
+    from rest_framework.exceptions import ValidationError
+
+    for kind in ("PNG", "TIFF"):
+        stream = BytesIO()
+        Image.new("RGB", (2, 2)).save(stream, format=kind)
+        upload = SimpleUploadedFile(
+            "test.png", stream.getvalue(), content_type="image/png"
+        )
+        data = dict(payload, attachments=[upload])
+        if kind == "PNG":
+            assert create(people["staff"], data).files.get().mime == "image/png"
+        else:
+            with pytest.raises(ValidationError):
+                create(people["staff"], data)

@@ -11,7 +11,7 @@ from .clocks import evaluate
 from .models import Heartbeat, Mail, Message, Target, Ticket
 from .policy import State, visible
 
-log = logging.getLogger("django")
+log = logging.getLogger("desk.jobs")
 
 
 def outstanding():

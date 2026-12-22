@@ -152,3 +152,59 @@ def test_f03_mail(people):
     assert mail(5, 1, envelope="staff@campus.test") == "held"
     assert Ticket.objects.get().comments.count() == 1
     assert Mail.objects.filter(result="held").count() == 3
+
+
+def test_pause_both_then_priority(work, people, now):
+    tech = people["tech-1"]
+    mutate(
+        tech,
+        work.pk,
+        "transitions",
+        {"version": 3, "action": "wait"},
+        now + timedelta(minutes=10),
+    )
+    tick(now + timedelta(hours=2))
+    assert not Message.objects.exists()
+    reply = now + timedelta(hours=3)
+    mutate(
+        people["student"], work.pk, "comments", {"version": 4, "body": "Online"}, reply
+    )
+    assert work.targets.get(kind="response").due == reply + timedelta(minutes=50)
+    mutate(
+        people["lead-1"],
+        work.pk,
+        "priority",
+        {"version": 5, "impact": "High", "urgency": "High"},
+        reply,
+    )
+    assert work.targets.get(kind="response").due == reply + timedelta(minutes=5)
+
+
+def test_handoff_retry_after_revocation(work, people, now):
+    from desk.jobs import inspect_queue
+
+    lead = people["lead-1"]
+    due = now + timedelta(hours=1)
+    mutate(
+        people["tech-1"], work.pk, "comments", {"version": 3, "body": "Checking"}, due
+    )
+    lead.active = False
+    lead.save()
+    tick(due)
+    assert Message.objects.filter(sent=None).count() == 1
+    assert not inspect_queue(due + timedelta(seconds=46))["healthy"]
+    lead.active = True
+    lead.save()
+    tick(due + timedelta(seconds=50))
+    assert Message.objects.filter(sent__isnull=False).count() == 2
+
+
+def test_drill_fixtures(people, now):
+    from desk.management.commands.drill import fixtures
+
+    ids = fixtures(now)
+    tick(now - timedelta(seconds=1))
+    assert not Message.objects.exists()
+    tick(now)
+    assert Message.objects.count() == 5
+    assert Ticket.objects.get(pk=ids[2]).state == "Closed"
