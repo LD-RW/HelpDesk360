@@ -149,3 +149,25 @@ def attachment(request, pk):
     response = HttpResponse(bytes(file.data), content_type=file.mime)
     response["Content-Disposition"] = content_disposition_header(True, file.name)
     return response
+
+
+@api_view(["POST"])
+def update(request, pk, operation):
+    from .workflow import mutate
+
+    t = mutate(request.user, pk, operation, request.data)
+    return Response({"id": t.pk, "version": t.version, "state": t.state})
+
+
+@api_view(["GET"])
+def inbox(request):
+    from .models import Message
+
+    rows = Message.objects.filter(
+        recipient=request.user, ticket__in=visible(request.user), sent__isnull=False
+    ).order_by("-sent", "id")
+    return page(
+        request,
+        rows,
+        lambda m: {"ticket": m.ticket_id, "reason": m.reason, "sent": m.sent},
+    )

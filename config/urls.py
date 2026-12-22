@@ -1,6 +1,7 @@
 from django.urls import path
 
 from desk import identity, views
+from desk.workflow import ACTIONS
 
 urlpatterns = [
     path("auth/login", identity.login),
@@ -13,3 +14,8 @@ urlpatterns = [
     path("api/tickets/<int:pk>", views.detail),
     path("api/attachments/<int:pk>", views.attachment),
 ]
+urlpatterns.append(path("api/inbox", views.inbox))
+for action in ACTIONS:
+    urlpatterns.append(
+        path(f"api/tickets/<int:pk>/{action}", views.update, {"operation": action})
+    )
