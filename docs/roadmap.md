@@ -4,7 +4,7 @@ Baseline is the November 2026 revised mid-report, PMP 4, 5 and 12–18. The init
 
 | Phase | Depends on | Tasks and evidence needed to close |
 | --- | --- | --- |
-| [ ] 1 Foundations | PostgreSQL, test identity | Map five roles, seed versioned routes, validate intake and private files. F01/02/04 and all nine pairs must pass with no partial writes. |
+| [x] 1 Foundations | PostgreSQL, test identity | Map five roles, seed versioned routes, validate intake and private files. F01/02/04 and all nine pairs must pass with no partial writes. |
 | [ ] 2 Operations | 1 | Serialize claims and transitions, persist clocks and outbox, authorize threaded mail. F03/05–08 must cover conflicts, pause, deadlines, replay and retry. |
 | [ ] 3 Pilot features | 2 | Gate changes, reopen, auto-close, survey, publish articles, filter reports and audit. F09–13/16 and security isolation must pass. |
 | [ ] 4 Interface | 1–3 | Deliver five responsive journeys, test typed build and browser interactions including mobile. |
@@ -21,3 +21,7 @@ Keep the web client in web/, Django entry points and configuration in config/, t
 - R3/5/7/10/12. Use independent identity, captured deliveries with replay protection, worker health and restore drills. Fallback to the shared test inbox during outages.
 - R8/13/14. Prioritize the approved journeys and reproducible seed. Reserve real participant and device checks for acceptance.
 - Defer FR-14 in full, FR-15 and inline suggestions per D02. No native clients, other departments, CMDB, telephony, remote control, chatbot or problem analytics. Asset inventory is a later release. Course governance, hours, dates and approvals require real team evidence.
+
+## Increment evidence
+
+- Phase 1 API checks passed against PostgreSQL 17. Five foundation tests exercise subject binding, expired sessions, CSRF, nine rules, restricted visibility for every seeded identity and upload rollback. Provider and gateway verification belongs to phase 5.
