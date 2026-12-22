@@ -1,0 +1,23 @@
+# HelpDesk360 delivery roadmap
+
+Baseline is the November 2026 revised mid-report, PMP 4, 5 and 12–18. The initial repository (2540d1f) contains only a project description. The more specific five-person scope governs. All sponsor decisions D01–05 remain proposals. This implementation uses fictional accounts and test communications only.
+
+| Phase | Depends on | Tasks and evidence needed to close |
+| --- | --- | --- |
+| [ ] 1 Foundations | PostgreSQL, test identity | Map five roles, seed versioned routes, validate intake and private files. F01/02/04 and all nine pairs must pass with no partial writes. |
+| [ ] 2 Operations | 1 | Serialize claims and transitions, persist clocks and outbox, authorize threaded mail. F03/05–08 must cover conflicts, pause, deadlines, replay and retry. |
+| [ ] 3 Pilot features | 2 | Gate changes, reopen, auto-close, survey, publish articles, filter reports and audit. F09–13/16 and security isolation must pass. |
+| [ ] 4 Interface | 1–3 | Deliver five responsive journeys, test typed build and browser interactions including mobile. |
+| [ ] 5 Delivery | 1–4 | Wire TLS, Keycloak, DB, worker, backup and CI. Rehearse clean start, login, restore and check coverage, load and accessibility. |
+| [ ] 6 Handover | 1–5 | Verify guide, trace tests, review risks and document release evidence and gaps. |
+| [ ] External acceptance | 6 | Sponsor decisions, independent network and outage exercise, 5 timed participants under 60 s in ≤3 screens, browser/AA review, security clearance, daily backup evidence, semester availability ≥99.5% 07–22 Amman, named on-call and sign-off. |
+
+Keep the web client in web/, Django entry points and configuration in config/, the transactional domain and management commands in desk/, checks in tests/, deployment assets in ops/ and decisions in docs/adr/. Review each phase against the test IDs before checking it off.
+
+## Risks and boundaries
+
+- R1/2/6/11. Pin UTC targets and serialize state changes under PostgreSQL. Test exact equality, concurrent actors and new cycles.
+- R4/9. Filter by scope before serialization and aggregation. Limit private uploads and minimize stored mail.
+- R3/5/7/10/12. Use independent identity, captured deliveries with replay protection, worker health and restore drills. Fallback to the shared test inbox during outages.
+- R8/13/14. Prioritize the approved journeys and reproducible seed. Reserve real participant and device checks for acceptance.
+- Defer FR-14 in full, FR-15 and inline suggestions per D02. No native clients, other departments, CMDB, telephony, remote control, chatbot or problem analytics. Asset inventory is a later release. Course governance, hours, dates and approvals require real team evidence.
