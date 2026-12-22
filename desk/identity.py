@@ -1,5 +1,7 @@
+import logging
 import time
 
+import requests
 from authlib.integrations.django_client import OAuth
 from django.conf import settings
 from django.db import transaction
@@ -72,8 +74,6 @@ def callback(request):
             raise ValueError
         actor = identify(claims)
     except Exception as exc:  # noqa: BLE001 - fail closed for any provider failure
-        import logging
-
         logging.getLogger("django").warning(
             '{"event":"oidc_failure","type":"%s"}', type(exc).__name__
         )
@@ -85,11 +85,27 @@ def callback(request):
         )
     request.session.flush()
     request.session["person"] = actor.pk
+    request.session["refresh"] = token.get("refresh_token")
     request.session.set_expiry(min(lifetime, settings.SESSION_COOKIE_AGE))
     return redirect("/")
 
 
 @require_POST
 def logout(request):
+    refresh = request.session.get("refresh")
     request.session.flush()
+    if refresh:
+        try:
+            response = requests.post(
+                settings.OIDC_INTERNAL + protocol + "logout",
+                data={
+                    "client_id": "desk",
+                    "client_secret": settings.OIDC_SECRET,
+                    "refresh_token": refresh,
+                },
+                timeout=5,
+            )
+            response.raise_for_status()
+        except requests.RequestException:
+            logging.getLogger("django").warning('{"event":"provider_logout_failed"}')
     return redirect("/")

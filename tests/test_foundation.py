@@ -102,3 +102,19 @@ def test_n05(people, payload, client_as):
         assert c.get(f"/api/tickets/{t.pk}", secure=True).status_code == (
             200 if allowed else 404
         )
+
+
+def test_logout_revokes_local_session(people, monkeypatch):
+    import requests
+
+    def offline(*args, **kwargs):
+        raise requests.Timeout()
+
+    monkeypatch.setattr("desk.identity.requests.post", offline)
+    client = APIClient()
+    session = client.session
+    session["person"] = people["student"].pk
+    session["refresh"] = "test"
+    session.save()
+    assert client.post("/auth/logout", secure=True).status_code == 302
+    assert client.get("/api/me", secure=True).status_code == 401
