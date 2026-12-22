@@ -30,3 +30,11 @@ Keep the web client in web/, Django entry points and configuration in config/, t
 - Phase 4 passed TypeScript, formatting and production bundling. The 360 px to desktop journey with axe scans passed on Chromium, Firefox and WebKit. Actual Safari and Edge remain external checks.
 - Phase 5 local rehearsal passed on a clean clone, independent database restore, three browser engines and 200 concurrent requests per class. Hosted CI and external gates remain unverified. See the final report for audit and evidence limits.
 - Phase 6 local review and handover are recorded in [the engineering report](final-report.md). The expanded suite covers 22 backend tests and six engine journeys. No sponsor or public deployment action was taken.
+
+## Interface and documentation follow-up
+
+| Work | Dependency and acceptance |
+|---|---|
+| [x] Ticket discovery | Apply owner and security scope before search, counts, group filters and ordering. Check combined filters on PostgreSQL. |
+| [ ] Workspace | Use the existing client and role contracts. Verify queue, history, mobile layout, forms and reporting in browsers. |
+| [ ] Handbook | Build all topics with MkDocs strict mode, include Windows, Arch and Debian/Ubuntu onboarding. Check search, diagrams, links and HTTPS integration. |

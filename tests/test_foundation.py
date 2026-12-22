@@ -138,3 +138,37 @@ def test_valid_png_and_disallowed_tiff(people, payload):
         else:
             with pytest.raises(ValidationError):
                 create(people["staff"], data)
+
+
+def test_queue_discovery_respects_scope(client_as, people, payload, now):
+    from desk.jobs import tick
+
+    student = people["student"]
+    first = create(student, payload, now)
+    urgent = create(student, dict(payload, urgency="High"), now)
+    private = create(
+        student, dict(payload, category=Category.objects.get(name="Phishing").pk), now
+    )
+    create(people["staff"], payload, now)
+    tick(now + timedelta(hours=2))
+    c = client_as("student")
+    url = "/api/tickets"
+    result = c.get(
+        url, {"q": "hALL", "sort": "priority", "group": "open"}, secure=True
+    ).json()
+    assert [t["id"] for t in result["results"]] == [urgent.pk, first.pk]
+    assert result["counts"] == {
+        "open": 2,
+        "all": 2,
+        "waiting": 0,
+        "resolved": 0,
+        "escalated": 2,
+    }
+    result = c.get(url, {"q": f"hd-{private.pk}"}, secure=True).json()
+    assert result["count"] == 0 and result["counts"]["all"] == 2
+    result = c.get(
+        url, {"group": "escalated", "priority": "P2", "sort": "oldest"}, secure=True
+    ).json()
+    assert result["count"] == 1 and result["results"][0]["id"] == first.pk
+    for key in ["group", "sort"]:
+        assert c.get(url, {key: "unknown"}, secure=True).status_code == 400

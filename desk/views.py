@@ -1,13 +1,17 @@
+import re
+
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.http import content_disposition_header
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from .intake import create
-from .models import Attachment, Category, Person, Team
+from .models import Attachment, Category, Person, Target, Team, Ticket
 from .policy import Role, require, visible
 
 
@@ -65,7 +69,9 @@ def summary(t):
         "assignee": t.assignee.name if t.assignee else None,
         "version": t.version,
         "escalated": any(x.breached for x in t.targets.all()),
-        "due": min(
+        "due": None
+        if t.closed
+        else min(
             (x.due for x in t.targets.all() if not x.completed and not x.paused),
             default=None,
         ),
@@ -92,10 +98,44 @@ def tickets(request, team=None):
         ticket = create(request.user, request.data)
         return Response({"id": ticket.pk}, status=201)
     rows = tickets_for(request.user)
+    groups = {
+        "open": Q(closed=None, cutoff=None),
+        "waiting": Q(state=Ticket.State.WAIT),
+        "resolved": Q(state=Ticket.State.RESOLVED),
+        "escalated": Q(
+            Exists(
+                Target.objects.filter(ticket_id=OuterRef("pk"), breached__isnull=False)
+            )
+        ),
+    }
+    counts = rows.aggregate(
+        all=Count("id"), **{k: Count("id", filter=q) for k, q in groups.items()}
+    )
+    if group := request.GET.get("group"):
+        if group not in groups:
+            raise ValidationError({"group": "Unknown ticket group."})
+        rows = rows.filter(groups[group])
+    if query := request.GET.get("q", "").strip():
+        match = re.fullmatch(r"HD-([0-9]{1,18})", query, re.IGNORECASE)
+        rows = (
+            rows.filter(pk=int(match[1]))
+            if match
+            else rows.filter(title__icontains=query[:140])
+        )
     for name, field in [("state", "state"), ("priority", "rule__priority")]:
         if request.GET.get(name):
             rows = rows.filter(**{field: request.GET[name]})
-    return page(request, rows.order_by("-id"), summary)
+    orders = {
+        "newest": ("-id",),
+        "oldest": ("id",),
+        "priority": ("rule__priority", "id"),
+    }
+    order = orders.get(request.GET.get("sort", "newest"))
+    if order is None:
+        raise ValidationError({"sort": "Unknown sort order."})
+    response = page(request, rows.order_by(*order), summary)
+    response.data["counts"] = counts
+    return response
 
 
 @api_view(["GET"])

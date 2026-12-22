@@ -54,3 +54,7 @@ console.log(result.status, await result.json())
 ```
 
 Observed success on a separate example ticket was `200 {"id":2221,"version":2,"state":"Logged"}`. Validation returns 400 such as `{"error":{"code":"Resolution code required."}}`. Missing identity returns 401, wrong action or CSRF 403, concealed object 404, wrong method 405 and stale or impossible state 409, for example `{"error":{"detail":"Ticket changed or action unavailable. Refresh and try again."}}`. Read the current ticket before retrying. Gateway and Django framework failures, including 413 for oversized bodies, 429 for throttling and 5xx for infrastructure faults, may return HTML. Never assume a timed-out write failed. Check list or history first.
+
+## Queue discovery
+
+Both ticket list endpoints accept optional q (case-insensitive title substring or exact HD-number), group (open, waiting, resolved or escalated) and sort (newest, oldest or priority). The default is newest first. Group filters combine with state, priority and search. Open includes waiting but excludes resolved and terminal records. Escalated includes historical breaches. Each page includes counts for all, open, waiting, resolved and escalated across the actor's authorized queue before filters. Counts overlap. For example, GET /api/tickets?group=open&priority=P2&sort=oldest returns the oldest matching tickets first.
