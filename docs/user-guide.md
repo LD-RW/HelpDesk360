@@ -180,7 +180,7 @@ npm test
 cd ..
 ```
 
-The first two commands inside web install locked packages and browser runtimes. The latter may need OS package privileges. The next commands verify formatting and types, produce dist and execute one role journey per engine. Expect three passes and additional synthetic tickets. For isolated backend checks use the separate [development](development.md) and [testing](testing.md) environments. The [API guide](api/README.md) gives executable authenticated requests.
+The first two commands inside web install locked packages and browser runtimes. The latter may need OS package privileges. The next commands verify formatting and types, produce dist and execute two role journeys per engine, including the live Docker timing drill. Expect six passes and additional synthetic tickets. For isolated backend checks use the separate [development](development.md) and [testing](testing.md) environments. The [API guide](api/README.md) gives executable authenticated requests.
 
 ```sh
 docker compose stop
