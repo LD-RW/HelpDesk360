@@ -1,12 +1,22 @@
 # HelpDesk360 engineering report
 
-22 December 2026 UTC · SE440 CSP_14 · local pilot · branch codex/helpdesk360
+23 December 2026 UTC · SE440 CSP_14 · local pilot · branch codex/helpdesk360
 
 ## Delivery assessment
 
 The working system replaces untracked mailbox requests with owned tickets, explicit change decisions and independently timed service obligations. The five-person implementation covers all 14 in-scope functional requirements, including the simulated mailbox, articles and surveys. FR-14, FR-15 and inline suggestions remain deferred under the proposed scope. The complete [requirements matrix](requirements.md) distinguishes local evidence, exclusions and open acceptance gates. No sponsor decision or external rollout has been recorded.
 
 **Recommendation.** Use this build for an isolated demonstration with fictional identities. Hold a public university deployment pending security, network, privacy, user and operational acceptance. All results below are local rehearsals.
+
+## Workspace and handbook update · 23 December
+
+The [workspace](interface.md) adds scoped ticket totals, title and ID search, queue ordering, mobile layouts, bookmarked ticket details and navigation that preserves filters. The [MkDocs handbook](index.md) ships in the gateway and is searchable before login. Start with the [Windows](getting-started/windows.md), [Arch](getting-started/arch.md) or [Ubuntu and Debian](getting-started/ubuntu.md) guide.
+
+- **Backend** — 24 tests passed on PostgreSQL 17, including access filtering and search beyond page one. Statement coverage reached 87.77% of 883 statements. Ruff, Django checks and migration checks passed.
+- **Browser** — All 12 Playwright runs passed on EndeavourOS, with four workflows each in Chromium, Firefox and WebKit. The new regression checks that fast filter changes survive opening a ticket, reloading and going back. The handbook test checks local search, setup guides at 360 px and five diagram containers. Tagged axe scans covered intake, detail, queue and management reporting.
+- **Performance** — A separate read-only run of the queue burst in web/load.mjs after adding totals returned 200 of 200 within two seconds, zero errors and p95 of 992 ms on the populated pilot. It used one technician session on loopback. The creation figures below come from the earlier rehearsal.
+- **Build** — Strict TypeScript, Prettier, bundling and strict MkDocs builds passed. npm audit and a separate audit of the pinned handbook packages reported no known vulnerabilities. The application dependency review below is separate.
+- **Limits** — The host is Arch-based. Fresh Windows, Ubuntu and Debian installations remain unverified. See [PR 1](https://github.com/LD-RW/HelpDesk360/pull/1) for revision-specific hosted results.
 
 ## What to demonstrate
 
@@ -29,9 +39,9 @@ See the [application guide and demonstration](user-guide.md), [HTTP examples](ap
 
 ## Architecture and design
 
-A React and TypeScript UI uses a same-origin NGINX gateway. Django REST Framework validates requests and applies scoped queries. PostgreSQL enforces foreign keys, target and message uniqueness and transactional ticket locks. A worker reuses the same domain rules for closures and escalations. A durable inbox ends the test delivery path. The modular monolith keeps claims, decisions, audit and pending messages atomic without a broker. Private file bytes are included in the same backup. The trade-offs are database growth, polling latency and a single deployment failure domain. See [decisions 0001–0004](adr/README.md), [diagrams](architecture.md), [package inventory](development.md) and [engineering walkthrough](technical-walkthrough.md).
+A React and TypeScript UI uses a same-origin NGINX gateway. Django REST Framework validates requests and applies scoped queries. PostgreSQL enforces foreign keys, target and message uniqueness and transactional ticket locks. A worker reuses the same domain rules for closures and escalations. A durable inbox ends the test delivery path. The modular monolith keeps claims, decisions, audit and pending messages atomic without a broker. Private file bytes are included in the same backup. The trade-offs are database growth, polling latency and a single deployment failure domain. See [decisions 0001–0005](adr/README.md), [diagrams](architecture.md), [package inventory](development.md) and [engineering walkthrough](technical-walkthrough.md).
 
-## Validation record
+## Original validation record · 22 December
 
 Application baseline 9c9d758, browser suite extended in 1222483, rule and seed version 1. The final rerun included the CI tooling and updated documentation. Tests used Linux, Python 3.13, PostgreSQL 17 and the generated local realm. See [reproduction](testing.md).
 
@@ -67,10 +77,10 @@ Open https://localhost:8443 after checking the fingerprint per the guide. Sign i
 
 ## History and handover
 
-The original 2540d1f README was preserved in history. 1bd4a56 defined the roadmap and architecture. 3f7a395 locked toolchains. 9621873 introduced identity and intake. 63e5138 added serialized workflow, timers and mail. 3429ad0 added reports, knowledge and seed history. 2074a4b fixed provider logout. 7c892bb delivered the UI. 69de915 added the live drill. 9c9d758 provisioned Compose. 7f87f58 added CI, 232aa3c the user and API guides, 1222483 the expanded journeys and d7a8fb4 the handbook and traceability. The final documentation commit records this review. All intended source and documentation belong to the local feature branch. No remote push, release tag or branch protection change was performed. Generated credentials, installed dependencies, reports from tools and build output are ignored. Local Docker volumes contain only synthetic records. Pilot services remain running for inspection.
+The original 2540d1f README was preserved in history. 1bd4a56 defined the roadmap and architecture. 3f7a395 locked toolchains. 9621873 introduced identity and intake. 63e5138 added serialized workflow, timers and mail. 3429ad0 added reports, knowledge and seed history. 2074a4b fixed provider logout. 7c892bb delivered the UI. 69de915 added the live drill. 9c9d758 provisioned Compose. 7f87f58 added CI, 232aa3c the user and API guides, 1222483 the expanded journeys and d7a8fb4 the handbook and traceability. The baseline review was published on the feature branch in 184078b. The queue API followed in 9efb118, pagination coverage in dfad0fe and the workspace in a699ecd. Generated credentials, installed dependencies, reports from tools and build output are ignored. Local Docker volumes contain only synthetic records. Pilot services remain running for inspection.
 
 ## Open work in priority order
 
-1. **Required before external use.** Obtain sponsor decisions on D01–05 including target rules, security delegates, privacy and operating responsibilities. Harden identity and credential separation, obtain trusted TLS, update Pillow when patched, scan container images, restrict runtime grants, configure alert routing and independent encrypted backups. Verify retention for copies and fallback communications. No independent security review or hosted CI execution has been performed.
-2. **Required for acceptance.** Complete representative user timings, keyboard and screen reader review, branded browser and physical phone checks, external outage rehearsal, sustained independent-user load, daily backup evidence and measured 07:00–22:00 availability. OS-specific clean-machine installation beyond this Linux environment, remote cloning, live email delivery, cross-host cutover and actual campus integration were not tested. No real hours, earned value or human sign-off are inferred.
+1. **Required before external use.** Obtain sponsor decisions on D01–05 including target rules, security delegates, privacy and operating responsibilities. Harden identity and credential separation, obtain trusted TLS, update Pillow when patched, scan container images, restrict runtime grants, configure alert routing and independent encrypted backups. Verify retention for copies and fallback communications. An independent security review remains outstanding.
+2. **Required for acceptance.** Complete representative user timings, keyboard and screen reader review, branded browser and physical phone checks, external outage rehearsal, sustained independent-user load, daily backup evidence and measured 07:00–22:00 availability. OS-specific clean-machine installation beyond this Linux environment, live email delivery, cross-host cutover and actual campus integration were not tested. No real hours, earned value or human sign-off are inferred.
 3. **Optional improvements.** Add a trusted mail adapter and external delivery receipts if the pilot expands. Measure worker lag and database size before introducing batched claims, comment pagination, full-text indexing or private object storage. Add container digest automation and a standard browser runner. Consider asset management next, then revisit deferred items only with sponsor approval.

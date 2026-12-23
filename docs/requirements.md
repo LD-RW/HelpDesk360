@@ -27,9 +27,13 @@ Source is the revised November 2026 planning baseline, PMP 4 and PMP 16. Impleme
 | NFR-05 | Primary controls verified | policy, jobs.purge, views | F N05, P F11/F13. Security isolation and 24 calendar months after closure. Backup disposal approval pending |
 | NFR-06 | Partial evidence | web/style.css, journey.spec.ts | WCAG A/AA axe subset passed. Full manual keyboard, assistive technology and AA sign-off outstanding |
 | NFR-07 | Partial evidence | web components, browser suite | 360 and 1280 px, Chromium, Firefox and WebKit passed. Actual branded Chrome, Edge, Safari and phones pending |
-| NFR-08 | Passed | tests/, .github/workflows/verify.yml | 87.51% desk statement coverage versus 70% threshold |
+| NFR-08 | Passed | tests/, .github/workflows/verify.yml | 87.77% desk statement coverage versus 70% threshold |
 | NFR-09 | Local restore passed | ops/backup, ops/restore-check | Startup and daily schedule implemented. Verified 2,208-row restore. Long-running daily records and off-host storage pending |
-| NFR-10 | Local pass | ops/up | Fresh local clone one-command deployment and login journey. External provision and hosted CI not exercised |
+| NFR-10 | Local pass | ops/up | Fresh local clone one-command deployment and login journey. External provisioning remains pending. See the pull request for hosted checks |
+
+## Workspace and handbook follow-up
+
+Queue discovery extends the visibility controls in NFR-03 and NFR-05. The PostgreSQL regression covers role-scoped totals, group filters, exact ID and title search, ordering and pagination. The [browser suite](testing.md) exercises the controls in web/queue.tsx and checks history restoration. The [handbook](index.md) extends NFR-10 with a strict image build, local search and operating system guides. Rendering instructions in a browser does not verify a clean installation on that operating system.
 
 ## Objectives and project controls
 

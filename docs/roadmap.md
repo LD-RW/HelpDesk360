@@ -28,13 +28,15 @@ Keep the web client in web/, Django entry points and configuration in config/, t
 - Phase 2 passed 11 cumulative tests on PostgreSQL. Two connections produced one 200 and one 409. Dual workers, an exact-deadline response, pause/resume and forged or replayed mail passed. Test relay handoff is the sent timestamp in the recipient inbox.
 - Phase 3 passed 17 cumulative PostgreSQL tests with 87.62% statement coverage. Sample totals are 2,000 tickets, 200 open, 400 restricted and 1,600 visible to the ordinary manager.
 - Phase 4 passed TypeScript, formatting and production bundling. The 360 px to desktop journey with axe scans passed on Chromium, Firefox and WebKit. Actual Safari and Edge remain external checks.
-- Phase 5 local rehearsal passed on a clean clone, independent database restore, three browser engines and 200 concurrent requests per class. Hosted CI and external gates remain unverified. See the final report for audit and evidence limits.
-- Phase 6 local review and handover are recorded in [the engineering report](final-report.md). The expanded suite covers 22 backend tests and six engine journeys. No sponsor or public deployment action was taken.
+- Phase 5 local rehearsal passed on a clean clone, independent database restore, three browser engines and 200 concurrent requests per class. Hosted checks passed on the original PR baseline. External gates remain open. See the final report for audit and evidence limits.
+- Phase 6 local review and handover are recorded in [the engineering report](final-report.md). That baseline covered 22 backend tests and six engine journeys. No sponsor or public deployment action was taken.
 
 ## Interface and documentation follow-up
 
 | Work | Dependency and acceptance |
 |---|---|
 | [x] Ticket discovery | Apply owner and security scope before search, counts, group filters and ordering. Check combined filters on PostgreSQL. |
-| [ ] Workspace | Use the existing client and role contracts. Verify queue, history, mobile layout, forms and reporting in browsers. |
-| [ ] Handbook | Build all topics with MkDocs strict mode, include Windows, Arch and Debian/Ubuntu onboarding. Check search, diagrams, links and HTTPS integration. |
+| [x] Workspace | Use the existing client and role contracts. Verify queue, history, mobile layout, forms and reporting in browsers. |
+| [x] Handbook | Build all topics with MkDocs strict mode, include Windows, Arch and Debian/Ubuntu onboarding. Check search, diagrams, links and HTTPS integration. |
+
+The [latest validation record](final-report.md) covers 24 backend tests and twelve browser runs. The OS instructions still need fresh Windows and Debian-family installations.
