@@ -1,38 +1,30 @@
 # HelpDesk360
 
-**University IT Service Desk and Ticketing System**
+University IT service desk for the SE440 Software Project Management group capstone, CSP_14. This local pilot replaces ambiguous shared-mailbox ownership with team queues, versioned assignments, timed escalation, change approval and reusable support articles. A responsive React client talks to Django REST Framework and a PostgreSQL-backed worker. A local Keycloak realm simulates university login.
 
-> Group project for the **SE440 Software Project Management** course (Capstone CSP_14).
+## Start the pilot
 
-## About the project
+Choose the installation guide for [Windows with WSL 2](docs/getting-started/windows.md), [Arch and derivatives](docs/getting-started/arch.md) or [Ubuntu and Debian](docs/getting-started/ubuntu.md). Each covers prerequisites, cloning this branch, Docker permissions, startup, sign-in and troubleshooting.
 
-HelpDesk360 is a web application (with a responsive mobile view) that replaces the university IT department's shared e-mail inbox with a single service-desk system.
+With Docker Engine, Compose v2+, Buildx, Python 3.10+, OpenSSL and curl ready, run these commands in a POSIX shell at the repository root. On Windows use Ubuntu in WSL.
 
-Today, every IT request lands in one shared mailbox. Technicians pick e-mails informally, so some requests get answered twice and others get lost. Nobody measures response or resolution times, urgent outages sit next to password questions, and the same problems get solved again and again because nobody writes down the answers.
+```sh
+ops/up
+curl --cacert .private/cert/local.crt https://localhost:8443/health
+grep '^DEMO_PASSWORD=' .env
+```
 
-HelpDesk360 fixes this:
+Open [the local service desk](https://localhost:8443) after verifying the local certificate as described in the [user guide](docs/user-guide.md). Choose **University sign in**, enter **student** and the locally generated password after the equals sign. Keep it private. Use fictional data only. For the optional 2,000-ticket dataset run `docker compose exec -T api python manage.py sample` before creating any tickets. Stop with `docker compose stop`. Restart with `ops/up`.
 
-- **Ticket logging.** Students and staff sign in with their university account and log a ticket with a category and impact, then follow its progress.
-- **Prioritization and routing.** Tickets are prioritized from impact and urgency, routed to the right support team, and assigned to a technician.
-- **Service levels.** Each priority has response and resolution targets. Tickets that breach a target are escalated automatically.
-- **Change approval.** Changes that affect live systems go through an approval workflow.
-- **Knowledge base.** Relevant articles are suggested as users type, so common problems get solved without a ticket.
-- **Dashboards.** Managers see open tickets, service-level compliance, and backlog age by team, category, and week.
+The included shared test password, self-signed TLS and simulated mail are for a single-machine rehearsal. External pilot acceptance is pending. The revised five-person scope defers inline suggestions, merge/linking and the public status page. Asset management is a later release.
 
-## Goal
+## Explore the handbook
 
-Deliver, by the end of week 14, a working MVP of HelpDesk360 that lets the IT department pilot ticket logging, routing, service-level tracking, and a knowledge base for one semester, with a plan for adding asset management later.
+The gateway builds the searchable [MkDocs handbook](https://localhost:8443/docs/) alongside the application. Choose **Documentation** before sign-in or **Help** in the workspace. The search index, styles and diagrams are served locally.
 
-## Project structure
-
-The project runs over the 14-week term in two parts:
-
-| Part | Weeks | Focus |
-|------|-------|-------|
-| Part 1: Initiation and planning | 1–7 | Initiating and planning; Project Management Plan |
-| Part 2: Execution, control and closure | 8–14 | Building the MVP in three two-week sprints, then closure |
-
-## Course
-
-- **Course:** SE440 Software Project Management
-- **Type:** Group capstone project
+- [Handbook source](docs/index.md) · [First launch and verification](docs/getting-started/launch.md) · [Workspace and navigation](docs/interface.md) · [Preview and edit the handbook](docs/handbook.md)
+- [Installation, tutorial and demonstration](docs/user-guide.md) · [HTTP API](docs/api/README.md) · [Troubleshooting](docs/troubleshooting.md)
+- [Architecture](docs/architecture.md) · [Technical walkthrough](docs/technical-walkthrough.md) · [Decision records](docs/adr/README.md)
+- [Development](docs/development.md) · [Testing](docs/testing.md) · [Contributing](CONTRIBUTING.md)
+- [Deployment and operations](docs/deployment.md) · [Security review](docs/security.md)
+- [Roadmap](docs/roadmap.md) · [Requirements and evidence](docs/requirements.md) · [Engineering report](docs/final-report.md)

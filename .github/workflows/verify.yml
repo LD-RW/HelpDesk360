@@ -1,0 +1,53 @@
+name: Verify pilot
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: desk
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:55439:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          python -m pip install uv==0.11.6
+          uv sync --frozen
+          uv run ruff check
+          uv run ruff format --check
+      - run: |
+          export SECRET_KEY=$(openssl rand -hex 32)
+          export OIDC_SECRET=$(openssl rand -hex 32)
+          export POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          export PGPORT=55439
+          uv run python manage.py check
+          uv run python manage.py makemigrations --check
+          uv run pytest --cov=desk --cov-fail-under=70
+      - working-directory: web
+        run: |
+          npm ci
+          npm run check
+          npm run build
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium firefox webkit
+      - run: |
+          docker build -f ops/gateway.Dockerfile --target handbook .
+          ops/up
+          docker compose exec -T api python manage.py drill
+          ops/restore-check
+          cd web
+          npm test
+      - name: Audit Python packages and report all advisories
+        run: uv run python ops/audit.py

@@ -1,0 +1,78 @@
+name: helpdesk360-pilot
+x-backend: &backend
+  image: helpdesk360-api:local
+  environment:
+    HOME: /tmp
+    PGHOST: db
+    PGUSER: desk
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    SECRET_KEY: ${SECRET_KEY:?}
+    OIDC_SECRET: ${OIDC_SECRET:?}
+    OIDC_INTERNAL: http://identity:8080/id/realms/desk
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?}
+      DESK_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: desk
+    volumes: ["db:/var/lib/postgresql/data","./ops/database.sh:/docker-entrypoint-initdb.d/database.sh:ro"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","desk"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+  identity:
+    image: quay.io/keycloak/keycloak:26.5
+    command: ["start-dev","--import-realm","--http-relative-path=/id","--hostname=https://localhost:8443/id","--proxy-headers=xforwarded"]
+    volumes: ["./.private/desk-realm.json:/opt/keycloak/data/import/desk-realm.json:ro"]
+    restart: unless-stopped
+  api:
+    <<: *backend
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["sh","-ec","python manage.py migrate --noinput && python manage.py seed && exec gunicorn config.wsgi --bind=0.0.0.0:8000 --workers=3 --threads=8 --timeout=30"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 5s
+      retries: 25
+  worker:
+    <<: *backend
+    depends_on:
+      api: {condition: service_healthy}
+    command: ["python","manage.py","worker"]
+    healthcheck:
+      test: ["CMD","python","manage.py","worker","--check"]
+      interval: 10s
+      retries: 3
+  backup:
+    image: postgres:17
+    depends_on:
+      api: {condition: service_healthy}
+    volumes: ["backups:/backups","./ops/backup:/backup:ro"]
+    environment:
+      PGHOST: db
+      PGUSER: desk
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    entrypoint: ["sh","/backup"]
+    restart: unless-stopped
+  gateway:
+    build:
+      context: .
+      dockerfile: ops/gateway.Dockerfile
+    ports: ["127.0.0.1:8443:8443"]
+    volumes: ["./.private/cert:/cert:ro"]
+    depends_on:
+      api: {condition: service_healthy}
+      identity: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL","wget -q --no-check-certificate -O /dev/null https://127.0.0.1:8443/id/realms/desk/.well-known/openid-configuration && wget -q --no-check-certificate -O /dev/null https://127.0.0.1:8443/health"]
+      interval: 5s
+      retries: 35
+    restart: unless-stopped
+volumes:
+  db:
+  backups:

@@ -1,0 +1,7 @@
+[lint]
+extend-select = ["I","B"]
+
+[lint.per-file-ignores]
+# Django reads lists directly from Meta and generated Migration classes.
+"desk/models.py" = ["RUF012"]
+"desk/migrations/*.py" = ["RUF012"]

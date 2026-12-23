@@ -1,0 +1,19 @@
+:root {
+  --md-primary-fg-color: #183f3f;
+  --md-accent-fg-color: #006857;
+  --md-text-font: "Inter", "Segoe UI", system-ui, sans-serif;
+  --md-code-font: "Cascadia Code", ui-monospace, monospace;
+}
+.md-typeset { --md-typeset-a-color: #006756; }
+.md-typeset h1, .md-typeset h2 { color: #153e3d; font-weight: 700; letter-spacing: -.035em; }
+.md-typeset .grid.cards > ul > li { border-radius: .55rem; padding: 1rem; background: #f5faf8; }
+.md-typeset .md-button { border-radius: .35rem; margin-bottom: .35rem; }
+.md-typeset .admonition { border-radius: .45rem; }
+.md-typeset td code { overflow-wrap: anywhere; }
+.md-typeset .grid.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.md-typeset .grid.cards > ul > li { display: flex; flex-direction: column; }
+.md-typeset .grid.cards > ul > li > :last-child { margin-top: auto; }
+.md-typeset div.mermaid { overflow-x: auto; }
+@media (max-width: 42em) {
+  .md-typeset .grid.cards { grid-template-columns: 1fr; }
+}
