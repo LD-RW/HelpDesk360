@@ -6,36 +6,17 @@ Use this pilot to rehearse with **fictional information only**. A React interfac
 
 ## 1. Start from a clean computer
 
-The commands use a POSIX shell on Linux or macOS. Windows users can run them inside WSL2 with Docker Desktop integration. The tested host was Linux. Allow several GB of free storage and a few minutes for image downloads. You need internet access for initial installation and free local TCP port 8443. No external API key, campus login or SMTP account is required.
+Choose your installation guide first. Each starts with the host tools and walks through cloning the implementation branch, checking Docker and opening the site.
 
-1. Install Git, Python 3.10 or later, curl, OpenSSL 1.1.1 or later, and Docker Engine with Compose v2 or newer. Docker Desktop also supplies the engine and Compose. On an Ubuntu machine with the official Docker apt repository already configured, use the package commands below. On other platforms use the vendor installers, start Docker and run the version checks. The host account must be allowed to use Docker.
-2. Run the following in a terminal. Each version command should print an installed version. Docker version must include a server section. A socket error means the engine is stopped or your account lacks access.
+- [Windows 11 with Docker Desktop and Ubuntu on WSL 2](getting-started/windows.md)
+- [Arch Linux and derivatives](getting-started/arch.md)
+- [Ubuntu and Debian](getting-started/ubuntu.md)
 
-```sh
-# Ubuntu only, with the Docker package source configured
-sudo apt-get update
-sudo apt-get install git python3 curl openssl docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-```
+Allow several GB of free storage, internet access for initial installation and free local TCP port 8443. No external API key, campus login or SMTP account is required. Use a POSIX terminal in the project root, inside Ubuntu on Windows.
 
-```sh
-git --version
-python3 --version
-openssl version
-curl --version
-docker version
-docker compose version
-```
+### Start or verify an existing checkout
 
-3. Obtain the implementation checkout. If you already have this working copy, open a terminal at the directory containing compose.yaml and skip cloning. To copy the delivered local branch into a sibling directory, run from that checkout.
-
-```sh
-git clone --branch codex/helpdesk360 . ../HelpDesk360
-cd ../HelpDesk360
-```
-
-For a published copy, use `git clone https://github.com/LD-RW/HelpDesk360.git` and `cd HelpDesk360` from its parent **only after the implementation is published there**. The course report lists another repository. This delivery follows the existing local Git remote. Confirm `git log -1 --oneline` shows an implementation commit and `ls ops/up` finds the launcher.
-
-4. From the project root, start the stack.
+If the pilot is already running, skip the first command. The [first launch checklist](getting-started/launch.md) explains the expected service states.
 
 ```sh
 ops/up
@@ -46,7 +27,9 @@ docker compose exec -T worker python manage.py worker --check
 
 The launcher generates private random values in .env and local TLS and realm files under .private, installs pinned dependencies inside images, compiles the UI, initializes PostgreSQL, runs migrations, provisions four teams, 20 technicians and 30 categories, then waits for service checks. Do not copy the empty .env.example over generated values. Expect six running services, status ok from curl and healthy True from the worker. If startup fails, run `docker compose logs --tail 40 api identity worker`. Resolve port conflicts or missing dependencies before retrying ops/up. See [troubleshooting](troubleshooting.md).
 
-5. Optional, **before the first ticket only**, load sample history.
+### Optional sample history
+
+Load these examples **before the first ticket only**.
 
 ```sh
 docker compose exec -T api python manage.py sample
@@ -54,7 +37,9 @@ docker compose exec -T api python manage.py sample
 
 Expect 2,000 fictional tickets and a Wi-Fi article. On this initial dataset a security manager sees 200 open tickets and 2,000 total. An ordinary manager sees 1,600 total. Later actions change these counts. Existing tickets cause the command to refuse, protecting your records. Skip it when using the already populated workspace.
 
-6. On your private terminal, verify the certificate and retrieve the generated password.
+### Sign in
+
+On a private terminal, verify the certificate and retrieve the generated password.
 
 ```sh
 openssl x509 -in .private/cert/local.crt -noout -fingerprint -sha256
@@ -74,6 +59,10 @@ Open https://localhost:8443 on this computer. A browser may warn because the 90-
 | manager, security-manager | Reports, audit and ordinary records. Only security-manager also sees restricted records |
 
 ## 2. Follow a classroom outage through the system
+
+### Find tickets
+
+The [workspace guide](interface.md) covers navigation, keyboard controls, role-specific screens and the five queue totals. To find a request again, open **Tickets**, type the full ID or part of the title, and press Enter. Use **Reset filters** to return to the full list.
 
 ### Find help first
 
@@ -180,7 +169,7 @@ npm test
 cd ..
 ```
 
-The first two commands inside web install locked packages and browser runtimes. The latter may need OS package privileges. The next commands verify formatting and types, produce dist and execute two role journeys per engine, including the live Docker timing drill. Expect six passes and additional synthetic tickets. For isolated backend checks use the separate [development](development.md) and [testing](testing.md) environments. The [API guide](api/README.md) gives executable authenticated requests.
+The first two commands inside web install locked packages and browser runtimes. The latter may need OS package privileges. The next commands verify formatting and types, produce dist and execute four journeys per engine, including the live Docker timing drill, queue history and handbook search. Expect twelve passes and additional synthetic tickets. For isolated backend checks use the separate [development](development.md) and [testing](testing.md) environments. The [API guide](api/README.md) gives executable authenticated requests.
 
 ```sh
 docker compose stop

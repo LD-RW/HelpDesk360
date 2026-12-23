@@ -1,8 +1,9 @@
 # System boundaries
 
 ```mermaid
-flowchart LR
+flowchart TD
   Browser -->|HTTPS| Gateway[NGINX + React]
+  Gateway -->|/docs/| Handbook[Static MkDocs handbook]
   Gateway -->|login| Keycloak
   Gateway -->|JSON and multipart| API[Django REST]
   API -->|code and keys| Keycloak

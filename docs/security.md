@@ -22,3 +22,9 @@ The Python audit identified [CVE-2026-137940](https://github.com/advisories/GHSA
 ## Data handling
 
 Only the approved identity fields, operational keys, timestamps and fictional ticket data belong here. Do not paste credentials into tickets, articles or logs. Operator imports retain Message-ID and disposition for held mail. Keep the original in the protected test mailbox for review. Access is rechecked before inbox handoff and when reading it. A student reporting a restricted incident receives only a creation ID. They cannot follow it, receive restricted details or provide a rating. Handle communication through an authorized security delegate. Weekly backup expiry can extend copy lifetime beyond primary deletion. Approve disposal procedures before live use.
+
+## Workspace and documentation
+
+Queue totals use the same access filter as the underlying rows. Keep filters, search and sorting downstream of this check. Browser history can retain ticket IDs and search terms. Use fictional data, sign out between accounts and close shared browser profiles.
+
+The static handbook, its search index and all assets under /docs/ are readable before sign-in. Review Markdown, raw HTML, diagrams, scripts and the build hook like application source. Never include real case details, private configuration or credentials. The documentation path permits the theme's inline scripts and styles. The application path keeps its separate policy. Both use the same origin, so an untrusted script in the handbook could act with a signed-in user's privileges.

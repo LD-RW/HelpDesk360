@@ -19,6 +19,17 @@ Docker Compose project helpdesk360-pilot publishes only 127.0.0.1:8443. NGINX te
 
 Bootstrap generates the first five values in an ignored .env with mode 0600. Do not export conflicting variables in your shell. The ignored .private directory holds local certificate, key and realm JSON and must remain mode 0700. Never share it or publish Docker configuration output with expanded secrets. Rotate database credentials inside PostgreSQL first, then update .env. Rotate OIDC and demo credentials by replacing values in .env and recreating the disposable identity container after running python3 ops/bootstrap.py. Invalidate application sessions when rotating secrets. Regenerate an expired certificate by moving .private/cert to a protected archive, running ops/up and recreating the gateway. Verify the new fingerprint.
 
+## Handbook and gateway updates
+
+The gateway image includes the client and the [MkDocs site](handbook.md). After changing either, run `ops/up` and open [the handbook](https://localhost:8443/docs/). Confirm that searching for “reopen” returns results. To check the served files directly, run
+
+```sh
+curl --fail --cacert .private/cert/local.crt -I https://localhost:8443/docs/
+curl --fail --cacert .private/cert/local.crt -I https://localhost:8443/docs/search/search_index.json
+```
+
+Both should return 200. If a build fails, check the first MkDocs warning or compiler error in the build log. Fix the source and rebuild. The handbook can be regenerated from Git and needs no database backup.
+
 ## Checks and escalation
 
 Run these commands from the root with the stack running.

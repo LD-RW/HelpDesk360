@@ -12,3 +12,6 @@ test-results/
 playwright-report/
 .private/
 *.dump
+
+.docs-env/
+/site/

@@ -1,0 +1,66 @@
+site_name: HelpDesk360
+site_description: University IT service desk, from first login to pilot operations.
+dev_addr: 127.0.0.1:8001
+theme:
+  name: material
+  custom_dir: ops/handbook
+  font: false
+  icon:
+    logo: material/headset
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+plugins:
+  - search
+hooks:
+  - ops/handbook/assets.py
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+extra_css:
+  - assets/handbook.css
+nav:
+  - Home: index.md
+  - Installation:
+      - Windows: getting-started/windows.md
+      - Arch Linux and derivatives: getting-started/arch.md
+      - Ubuntu and Debian: getting-started/ubuntu.md
+      - Start and verify the pilot: getting-started/launch.md
+  - Using HelpDesk360:
+      - Workspace and navigation: interface.md
+      - Complete guide and demonstration: user-guide.md
+      - Troubleshooting: troubleshooting.md
+  - Engineering:
+      - HTTP API: api/README.md
+      - Architecture: architecture.md
+      - Technical walkthrough: technical-walkthrough.md
+      - Development: development.md
+      - Tests and verification: testing.md
+      - Editing this handbook: handbook.md
+      - Decisions:
+          - Index: adr/README.md
+          - Stack: adr/0001-stack.md
+          - Access: adr/0002-access.md
+          - Consistency: adr/0003-consistency.md
+          - Pilot: adr/0004-local-pilot.md
+          - Documentation: adr/0005-handbook.md
+  - Operations:
+      - Deployment and recovery: deployment.md
+      - Security review: security.md
+  - Project:
+      - Requirements: requirements.md
+      - Roadmap: roadmap.md
+      - Engineering report: final-report.md
