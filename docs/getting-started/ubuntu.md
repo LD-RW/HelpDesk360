@@ -86,7 +86,7 @@ Require a Docker server and client, Compose v2 or newer, Buildx, Python 3.10 or 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git clone --branch codex/helpdesk360 https://github.com/LD-RW/HelpDesk360.git
+git clone --branch main https://github.com/LD-RW/HelpDesk360.git
 cd HelpDesk360
 ops/up
 docker compose ps

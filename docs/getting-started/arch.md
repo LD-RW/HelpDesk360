@@ -46,7 +46,7 @@ Docker should report a client and a server. Confirm Compose v2 or later and Pyth
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git clone --branch codex/helpdesk360 https://github.com/LD-RW/HelpDesk360.git
+git clone --branch main https://github.com/LD-RW/HelpDesk360.git
 cd HelpDesk360
 ops/up
 docker compose ps

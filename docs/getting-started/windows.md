@@ -45,7 +45,7 @@ Expect Docker client and server sections, Compose v2 or newer, Buildx and Python
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git -c core.autocrlf=false clone --branch codex/helpdesk360 https://github.com/LD-RW/HelpDesk360.git
+git -c core.autocrlf=false clone --branch main https://github.com/LD-RW/HelpDesk360.git
 cd HelpDesk360
 ops/up
 docker compose ps

@@ -2,6 +2,14 @@
 
 The source of the handbook is the Markdown under docs/. The navigation tree and extensions live in mkdocs.yml. See [ADR 0005](adr/0005-handbook.md) for the design. Readers need only [the normal startup command](getting-started/launch.md). The URL is https://localhost:8443/docs/ before and after login.
 
+## Publish to GitHub Pages
+
+The [public handbook](https://ld-rw.github.io/HelpDesk360/) works without Docker or a GitHub account. The application runs separately on your computer. Links to localhost require a running pilot. Cloning the private repository requires access.
+
+The **Publish handbook** workflow runs when changes to the documentation, its build inputs or the workflow reach `main`. It builds the site in strict mode with the Pages URL, uploads only the generated site directory and deploys through the `github-pages` environment. The local build leaves `MKDOCS_SITE_URL` unset so the gateway can serve the same pages at `/docs/`.
+
+Review all files under docs/ for public release, including examples, downloads and the generated search index. To redeploy, choose **Actions → Publish handbook → Run workflow** on `main`. Check the deployment URL, search for “reopen” and open the architecture diagrams. If publication fails, inspect the failed step, fix the source and run the workflow again.
+
 ## Build with Docker
 
 At the repository root, with Docker running, check the documentation alone with

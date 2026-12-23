@@ -2,7 +2,7 @@
 
 Use HelpDesk360 to report a campus IT problem, follow it to resolution and see which team is responsible. This handbook covers the local pilot, including its API, security boundaries and the steps to restore a backup.
 
-[Open the service desk](https://localhost:8443/){ .md-button .md-button--primary }
+[Open the local service desk](https://localhost:8443/){ .md-button .md-button--primary }
 [Explore the workspace](interface.md){ .md-button }
 
 ## Install on your computer

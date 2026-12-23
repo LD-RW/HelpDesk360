@@ -6,7 +6,7 @@ Use this pilot to rehearse with **fictional information only**. A React interfac
 
 ## 1. Start from a clean computer
 
-Choose your installation guide first. Each starts with the host tools and walks through cloning the implementation branch, checking Docker and opening the site.
+Choose your installation guide first. Each starts with the host tools and walks through cloning the main branch, checking Docker and opening the site.
 
 - [Windows 11 with Docker Desktop and Ubuntu on WSL 2](getting-started/windows.md)
 - [Arch Linux and derivatives](getting-started/arch.md)

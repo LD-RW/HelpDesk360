@@ -1,4 +1,5 @@
 site_name: HelpDesk360
+site_url: !ENV MKDOCS_SITE_URL
 site_description: University IT service desk, from first login to pilot operations.
 dev_addr: 127.0.0.1:8001
 theme:
