@@ -1,5 +1,11 @@
 # HelpDesk360
 
+> **Course project and AI disclosure**
+>
+> HelpDesk360 is solely an SE440 course project intended to be developed through vibe coding. Codex (GPT-6.3 Astra) implemented the entire project. I did not implement it myself.
+
+[Read the HelpDesk360 handbook on GitHub Pages](https://ld-rw.github.io/HelpDesk360/)
+
 University IT service desk for the SE440 Software Project Management group capstone, CSP_14. This local pilot replaces ambiguous shared-mailbox ownership with team queues, versioned assignments, timed escalation, change approval and reusable support articles. A responsive React client talks to Django REST Framework and a PostgreSQL-backed worker. A local Keycloak realm simulates university login.
 
 ## Start the pilot
