@@ -31,7 +31,9 @@ export function Welcome() {
             University sign in <ArrowRight aria-hidden />
           </a>
         </div>
-        <small>HelpDesk360 · Campus pilot</small>
+        <a className="guide" href="/docs/">
+          Documentation <ArrowRight />
+        </a>
       </section>
       <div className="art" aria-hidden>
         <svg viewBox="0 0 600 710" preserveAspectRatio="xMidYMax slice">

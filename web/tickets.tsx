@@ -1,107 +1,19 @@
 import { useState } from "react";
-import { ArrowLeft, Paperclip, Plus, RefreshCw } from "lucide-react";
-import { api, date, type User, type Ticket, type Item, type Row } from "./api";
-import { Form, List, Pair, Options, useData } from "./ui";
+import {
+  ArrowLeft,
+  Paperclip,
+  RefreshCw,
+  Send,
+  Timer,
+  MessagesSquare,
+  UsersRound,
+  CircleCheck,
+} from "lucide-react";
+import { api, date, type User, type Ticket, type Item } from "./api";
+import { Form, Pair, Options, useData } from "./ui";
 
 type Open = (id: number) => void;
 const supported = (user: User) => ["technician", "lead"].includes(user.role);
-export function Queue({
-  user,
-  open,
-  create,
-}: {
-  user: User;
-  open: Open;
-  create: () => void;
-}) {
-  const [state, setState] = useState(""),
-    [priority, setPriority] = useState("");
-  const path =
-    (supported(user) ? "queues/" + user.team : "tickets") +
-    "?state=" +
-    encodeURIComponent(state) +
-    "&priority=" +
-    priority;
-  return (
-    <>
-      <div className="heading">
-        <h1>
-          {user.role === "requester"
-            ? "My tickets"
-            : user.role === "approver"
-              ? "Change requests"
-              : "Ticket queue"}
-        </h1>
-        {user.role === "requester" && (
-          <button onClick={create}>
-            <Plus />
-            New ticket
-          </button>
-        )}
-      </div>
-      <section>
-        <div className="filters">
-          <label>
-            Status
-            <select value={state} onChange={(e) => setState(e.target.value)}>
-              <option value="">All statuses</option>
-              {[
-                "Logged",
-                "Pending approval",
-                "Assigned",
-                "In progress",
-                "Waiting",
-                "Resolved",
-                "Closed",
-                "Rejected",
-                "Cancelled",
-              ].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Priority
-            <select
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-            >
-              <option value="">All priorities</option>
-              {["P1", "P2", "P3", "P4"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <List<Row>
-          key={path}
-          path={path}
-          empty="No tickets in this view."
-          render={(t) => (
-            <button key={t.id} className="row" onClick={() => open(t.id)}>
-              <span className={"badge " + t.priority}>{t.priority}</span>
-              <span>
-                <b>{t.title}</b>
-                <small>
-                  HD-{t.id} · {t.category} · {t.assignee || "Unassigned"}
-                </small>
-              </span>
-              <span className="status">
-                {t.state}
-                {t.escalated && <strong> · Escalated</strong>}
-              </span>
-              <span>
-                <small>Next deadline</small>
-                {date(t.due)}
-              </span>
-            </button>
-          )}
-        />
-      </section>
-    </>
-  );
-}
-
 export function NewTicket({
   categories,
   open,
@@ -118,68 +30,91 @@ export function NewTicket({
         My tickets
       </button>
       <h1>New ticket</h1>
-      <section className="pad narrow">
-        <Form
-          save={async (f) => {
-            if (!(f.get("attachments") as File)?.size) f.delete("attachments");
-            const created = await api<{ id: number }>("tickets", f);
-            open(created.id);
-          }}
-        >
-          <label>
-            Category
-            <select name="category" required defaultValue="">
-              <option value="" disabled>
-                Choose a service
-              </option>
-              <Options items={categories} />
-            </select>
-          </label>
-          <label>
-            Title
-            <input
-              required
-              name="title"
-              maxLength={140}
-              placeholder="Briefly describe the issue"
-            />
-          </label>
-          <label>
-            Description
-            <textarea
-              required
-              name="description"
-              rows={5}
-              maxLength={8000}
-              placeholder="Where did it happen? What have you tried?"
-            />
-          </label>
-          <Pair />
-          <small>
-            Impact is how many people are affected. Urgency is how soon help is
-            needed.
-          </small>
-          <label>
-            Attachments (optional)
-            <input
-              name="attachments"
-              type="file"
-              accept=".txt,.jpg,.jpeg,.png"
-              multiple
-            />{" "}
-            <small>Up to four TXT, PNG or JPEG files · 10 MiB total</small>
-          </label>
-          <label className="check">
-            <input type="checkbox" name="change" value="true" />
-            This change affects a live system and needs approval
-          </label>
-          <small>
-            Use fictional data only. Security reports are visible only to
-            Security members after submission.
-          </small>
-          <button>Submit ticket</button>
-        </Form>
-      </section>
+      <div className="columns intake">
+        <section className="pad narrow">
+          <Form
+            save={async (f) => {
+              if (!(f.get("attachments") as File)?.size)
+                f.delete("attachments");
+              const created = await api<{ id: number }>("tickets", f);
+              open(created.id);
+            }}
+          >
+            <label>
+              Category
+              <select name="category" required defaultValue="">
+                <option value="" disabled>
+                  Choose a service
+                </option>
+                <Options items={categories} />
+              </select>
+            </label>
+            <label>
+              Title
+              <input
+                required
+                name="title"
+                maxLength={140}
+                placeholder="Briefly describe the issue"
+              />
+            </label>
+            <label>
+              Description
+              <textarea
+                required
+                name="description"
+                rows={5}
+                maxLength={8000}
+                placeholder="Where did it happen? What have you tried?"
+              />
+            </label>
+            <Pair />
+            <small>
+              Impact is how many people are affected. Urgency is how soon help
+              is needed.
+            </small>
+            <label>
+              Attachments (optional)
+              <input
+                name="attachments"
+                type="file"
+                accept=".txt,.jpg,.jpeg,.png"
+                multiple
+              />{" "}
+              <small>Up to four TXT, PNG or JPEG files · 10 MiB total</small>
+            </label>
+            <label className="check">
+              <input type="checkbox" name="change" value="true" />
+              This change affects a live system and needs approval
+            </label>
+            <small>
+              Use fictional data only. Security reports are visible only to
+              Security members after submission.
+            </small>
+            <button>
+              <Send />
+              Submit ticket
+            </button>
+          </Form>
+        </section>
+        <aside>
+          <section className="pad tips">
+            <h2>Before you submit</h2>
+            <p>
+              Include the room, affected service and any error message. Leave
+              out passwords and personal information.
+            </p>
+            <h3>What happens next?</h3>
+            <p>
+              Your category selects the support team. Impact and urgency
+              determine the response and resolution deadlines.
+            </p>
+            <a href="/docs/user-guide/" target="_blank" rel="noreferrer">
+              Read the ticket guide ↗
+            </a>
+          </section>
+        </aside>
+      </div>
     </>
   );
 }
@@ -246,6 +181,12 @@ export function Detail({
   return (
     <>
       {header}
+      {submitted && (
+        <p role="status" className="success">
+          <CircleCheck />
+          Ticket HD-{id} submitted
+        </p>
+      )}
       <div className="line">
         <span className={"badge " + t.priority}>{t.priority}</span> HD-{id} ·{" "}
         {t.state}
@@ -310,7 +251,10 @@ export function Detail({
             )}
           </section>
           <section className="pad">
-            <h2>Activity</h2>
+            <h2>
+              <MessagesSquare />
+              Activity
+            </h2>
             {t.comments.map((c, i) => (
               <article key={i} className={c.internal ? "private" : ""}>
                 <b>{c.author}</b>
@@ -340,7 +284,10 @@ export function Detail({
         </div>
         <aside>
           <section className="pad">
-            <h2>{t.team}</h2>
+            <h2>
+              <UsersRound />
+              {t.team}
+            </h2>
             <p>
               {t.assignee || "Unassigned"} · {t.impact} impact · {t.urgency}{" "}
               urgency
@@ -390,7 +337,10 @@ export function Detail({
             )}
           </section>
           <section className="pad">
-            <h2>Service targets</h2>
+            <h2>
+              <Timer />
+              Service targets
+            </h2>
             {t.targets.map((x) => (
               <article key={x.kind + x.cycle}>
                 <b>

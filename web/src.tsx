@@ -7,6 +7,17 @@ import {
   ChartNoAxesCombined,
   LogOut,
   Search,
+  ArrowUpRight,
+  BookOpenText,
+  Landmark,
+  CircleHelp,
+  ChevronRight,
+  BellRing,
+  Mail,
+  Star,
+  Timer,
+  Ticket,
+  History,
 } from "lucide-react";
 import { Brand, Welcome, Form, List, Options, useData } from "./ui";
 import {
@@ -21,7 +32,8 @@ import {
   type Stats,
   type User,
 } from "./api";
-import { Detail, Queue, NewTicket } from "./tickets";
+import { Queue } from "./queue";
+import { Detail, NewTicket } from "./tickets";
 import "./style.css";
 
 function Knowledge({ user }: { user: User }) {
@@ -30,7 +42,7 @@ function Knowledge({ user }: { user: User }) {
   return (
     <>
       <h1>Knowledge base</h1>
-      <section className="pad">
+      <section className="pad knowledge">
         <Form save={async (f) => search(String(f.get("q")))}>
           <div className="filters">
             <label>
@@ -77,7 +89,10 @@ function Knowledge({ user }: { user: User }) {
           empty="No matching articles."
           render={(a) => (
             <details key={a.id}>
-              <summary>{a.title}</summary>
+              <summary>
+                <BookOpen />
+                {a.title}
+              </summary>
               <p>{a.body}</p>
               <small>Published by {a.author}</small>
             </details>
@@ -138,10 +153,12 @@ function Dashboard({
           <>
             <div className="metrics">
               <div>
+                <Ticket />
                 Open tickets<b>{value.open}</b>
                 <small>Of {value.total} tickets</small>
               </div>
               <div>
+                <Timer />
                 Mean backlog age<b>{value.age_hours} h</b>
               </div>
               {Object.entries(value.sla).map(([name, s]) => (
@@ -152,12 +169,18 @@ function Dashboard({
                       ? Math.round((100 * s.met) / (s.met + s.missed)) + "%"
                       : "—"}
                   </b>
+                  <progress
+                    aria-label={name + " compliance"}
+                    max={s.met + s.missed || 1}
+                    value={s.met}
+                  />
                   <small>
                     {s.met} met · {s.missed} missed
                   </small>
                 </div>
               ))}
               <div>
+                <Star />
                 Satisfaction<b>{value.satisfaction?.toFixed(1) ?? "—"}/5</b>
                 <small>{value.ratings} ratings</small>
               </div>
@@ -172,7 +195,10 @@ function Dashboard({
         )}
       </section>
       <section className="pad">
-        <h2>Audit log</h2>
+        <h2>
+          <History />
+          Audit log
+        </h2>
         <List<Audit>
           key={filters}
           path={"audit?" + filters}
@@ -200,50 +226,101 @@ function Dashboard({
 
 function Desk({ user }: { user: User }) {
   const { value: categories, loading } = useData<Item[]>("categories");
-  const [view, set] = useState(
-    user.role === "manager" ? "Overview" : "Tickets",
-  );
-  const [id, select] = useState(0);
-  const [submitted, created] = useState(false);
-  const nav = (page: string) => {
-    set(page);
-    created(false);
-    window.scrollTo(0, 0);
+  const home = user.role === "manager" ? "Overview" : "Tickets";
+  const [route, setRoute] = useState(location.hash);
+  const [submitted, created] = useState<number | null>(null);
+  const [screen, query] = route.slice(1).split("?");
+  const [name, number] = screen.split("/");
+  const id = Number(number);
+  const view =
+    (name === "Detail" && Number.isSafeInteger(id) && id > 0) ||
+    (name === "New" && user.role === "requester") ||
+    (name === "Overview" && user.role === "manager") ||
+    ["Tickets", "Knowledge", "Inbox"].includes(name)
+      ? name
+      : home;
+  const queue = new URLSearchParams(query);
+  const nav = (target: string) => {
+    location.hash = target;
+    // Keep successive filter changes in sync before hashchange fires.
+    setRoute(location.hash);
   };
-  const open = (id: number) => {
-    select(id);
-    nav("Detail");
+  const open = (ticket: number) =>
+    nav("Detail/" + ticket + (view === "Tickets" && query ? "?" + query : ""));
+  const back = () => nav("Tickets" + (query ? "?" + query : ""));
+  const change = (values: Record<string, string>) => {
+    const next = new URLSearchParams(queue);
+    next.delete("page");
+    for (const [key, value] of Object.entries(values))
+      value ? next.set(key, value) : next.delete(key);
+    nav("Tickets" + (next.size ? "?" + next : ""));
   };
+  useEffect(() => {
+    const update = () => {
+      setRoute(location.hash);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  useEffect(() => {
+    if (view !== "Detail") created(null);
+    document.title =
+      (view === "Detail"
+        ? "HD-" + id
+        : view === "Knowledge"
+          ? "Knowledge base"
+          : view) + " · HelpDesk360";
+  }, [view, id]);
   const items = [
-    { name: "Tickets", Icon: TicketCheck },
-    { name: "Knowledge base", Icon: BookOpen },
-    { name: "Inbox", Icon: Inbox },
+    { name: "Tickets", label: "Tickets", Icon: TicketCheck },
+    { name: "Knowledge", label: "Knowledge base", Icon: BookOpen },
+    { name: "Inbox", label: "Inbox", Icon: Inbox },
   ];
   if (user.role === "manager")
-    items.unshift({ name: "Overview", Icon: ChartNoAxesCombined });
+    items.unshift({
+      name: "Overview",
+      label: "Overview",
+      Icon: ChartNoAxesCombined,
+    });
+  const section = ["Detail", "New"].includes(view) ? "Tickets" : view;
+  const team =
+    user.teams.find((t) => t.id === user.team)?.name || "University IT";
   return (
-    <>
-      <header>
-        <div className="bar">
-          <Brand />
-          <nav>
-            {items.map(({ name, Icon }) => (
-              <button
-                key={name}
-                aria-current={
-                  name === view ||
-                  (name === "Tickets" && ["Detail", "New"].includes(view))
-                    ? "page"
-                    : undefined
-                }
-                onClick={() => nav(name)}
-              >
-                <Icon />
-                {name}
-              </button>
-            ))}
-          </nav>
-          <div className="line">
+    <div className="shell">
+      <a
+        className="skip"
+        href="#workspace"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("workspace")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <header className="sidebar">
+        <Brand />
+        <div className="eyebrow">Workspace</div>
+        <nav aria-label="Workspace">
+          {items.map(({ name, label, Icon }) => (
+            <button
+              key={name}
+              aria-current={section === name ? "page" : undefined}
+              onClick={() => nav(name)}
+            >
+              <Icon />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="sidefoot">
+          <a href="/docs/" className="manual">
+            <BookOpenText />
+            Documentation
+            <ArrowUpRight />
+          </a>
+          <div className="profile">
+            <span className="avatar">{user.name.slice(0, 1)}</span>
             <span>
               {user.name}
               <small>{user.role}</small>
@@ -257,57 +334,81 @@ function Desk({ user }: { user: User }) {
           </div>
         </div>
       </header>
-      <main className="desk">
-        <div className="eyebrow">
-          University IT ·{" "}
-          {user.teams.find((t) => t.id === user.team)?.name || "Service desk"}
+      <div className="canvas">
+        <div className="context">
+          <span>
+            <Landmark />
+            {team}
+            <ChevronRight />
+            {section === "Knowledge" ? "Knowledge base" : section}
+          </span>
+          <a href="/docs/" title="Documentation">
+            <CircleHelp />
+            Help
+          </a>
         </div>
-        {!categories ? (
-          loading
-        ) : view === "New" ? (
-          <NewTicket
-            categories={categories}
-            back={() => nav("Tickets")}
-            open={(i) => {
-              open(i);
-              created(true);
-            }}
-          />
-        ) : view === "Detail" ? (
-          <Detail
-            user={user}
-            id={id}
-            back={() => nav("Tickets")}
-            submitted={submitted}
-          />
-        ) : view === "Knowledge base" ? (
-          <Knowledge user={user} />
-        ) : view === "Overview" ? (
-          <Dashboard user={user} categories={categories} open={open} />
-        ) : view === "Inbox" ? (
-          <>
-            <h1>Inbox</h1>
-            <section className="pad">
-              <List<Notice>
-                path="inbox"
-                empty="No notifications yet."
-                render={(m) => (
-                  <article key={m.ticket + m.reason}>
-                    <button className="link" onClick={() => open(m.ticket)}>
-                      HD-{m.ticket} · {m.reason}
-                    </button>
-                    <small>{date(m.sent)}</small>
-                  </article>
-                )}
-              />
-            </section>
-          </>
-        ) : (
-          <Queue user={user} open={open} create={() => nav("New")} />
-        )}
-        <small>All times shown in Amman · Fictional pilot data only</small>
-      </main>
-    </>
+        <main className="desk" id="workspace" tabIndex={-1}>
+          {!categories ? (
+            loading
+          ) : view === "New" ? (
+            <NewTicket
+              categories={categories}
+              back={back}
+              open={(ticket) => {
+                created(ticket);
+                open(ticket);
+              }}
+            />
+          ) : view === "Detail" ? (
+            <Detail
+              key={id}
+              user={user}
+              id={id}
+              back={back}
+              submitted={submitted === id}
+            />
+          ) : view === "Knowledge" ? (
+            <Knowledge user={user} />
+          ) : view === "Overview" ? (
+            <Dashboard user={user} categories={categories} open={open} />
+          ) : view === "Inbox" ? (
+            <>
+              <h1>Inbox</h1>
+              <section className="pad inbox">
+                <List<Notice>
+                  path="inbox"
+                  empty="No notifications yet."
+                  render={(m) => (
+                    <article key={m.ticket + m.reason}>
+                      <span className="symbol">
+                        {m.reason.includes("breach") ? <BellRing /> : <Mail />}
+                      </span>
+                      <div>
+                        <button className="link" onClick={() => open(m.ticket)}>
+                          HD-{m.ticket} · {m.reason}
+                        </button>
+                        <small>{date(m.sent)}</small>
+                      </div>
+                    </article>
+                  )}
+                />
+              </section>
+            </>
+          ) : (
+            <Queue
+              user={user}
+              open={open}
+              create={() => nav("New" + (query ? "?" + query : ""))}
+              params={queue}
+              change={change}
+            />
+          )}
+          <small className="zone">
+            Times in Amman · Fictional pilot data only
+          </small>
+        </main>
+      </div>
+    </div>
   );
 }
 function App() {
