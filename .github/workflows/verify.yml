@@ -43,6 +43,7 @@ jobs:
           npm audit --audit-level=high
           npx playwright install --with-deps chromium firefox webkit
       - run: |
+          docker build -f ops/gateway.Dockerfile --target handbook .
           ops/up
           docker compose exec -T api python manage.py drill
           ops/restore-check

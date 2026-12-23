@@ -135,3 +135,95 @@ test("publish and search an article, then rate an auto-closed ticket", async ({
   await button("Send rating").click();
   await expect(page.getByText("Your rating · 4/5")).toBeVisible();
 });
+
+test("search the scoped queue and preserve the selection through navigation", async ({
+  page,
+}) => {
+  await login(page, "student");
+  await page.getByRole("button", { name: "New ticket", exact: true }).click();
+  const title = "Queue test " + Date.now();
+  await page.getByLabel("Category").selectOption({ label: "Network" });
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Description").fill("Unable to join the guest network");
+  await page.getByLabel("Impact").selectOption("High");
+  await page.getByRole("button", { name: "Submit ticket" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  const id = (await page.getByRole("status").textContent())!.match(
+    /HD-\d+/,
+  )![0];
+  await page.getByRole("navigation").getByText("Tickets").click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("button", { name: /^Open\b/ }).click();
+  const search = page.getByLabel("Ticket title or ID");
+  await search.fill(id);
+  await search.press("Enter");
+  await page.getByLabel("Priority", { exact: true }).selectOption("P2");
+  await page.getByLabel("Sort tickets").selectOption("oldest");
+  await expect(
+    page.getByText(`1 matching ticket for “${id}”`, { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(title)).toBeVisible();
+  await accessible(page);
+  await page.getByText(title).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue(id);
+  await expect(page.getByLabel("Sort tickets")).toHaveValue("oldest");
+  await expect(page.getByLabel("Priority", { exact: true })).toHaveValue("P2");
+  await expect(page.getByRole("button", { name: /^Open\b/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText(title)).toBeVisible();
+  await page.getByLabel("Status", { exact: true }).selectOption("Closed");
+  await expect(page.getByText("No matching tickets")).toBeVisible();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByText(title)).toBeVisible();
+});
+
+test("read and search the local handbook before signing in", async ({
+  page,
+}) => {
+  const external: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith("http") && url.host !== "localhost:8443")
+      external.push(url.host);
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Documentation" }).click();
+  await expect(
+    page.getByRole("heading", { name: "HelpDesk360 handbook" }),
+  ).toBeVisible();
+  const search = page.locator('[data-md-component="search-query"]');
+  await search.fill("reopen");
+  await expect(page.locator(".md-search-result__link").first()).toBeVisible({
+    timeout: 10000,
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const os of ["windows", "arch", "ubuntu", "launch"]) {
+    await page.goto("/docs/getting-started/" + os + "/");
+    await expect(page.locator("article h1")).toContainText(
+      os === "launch" ? "First launch" : "Run on",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  for (const [path, diagrams] of [
+    ["architecture", 2],
+    ["technical-walkthrough", 3],
+  ] as const) {
+    await page.goto("/docs/" + path + "/");
+    // Material replaces each source block with a closed shadow host after rendering.
+    await expect(page.locator("div.mermaid:visible")).toHaveCount(diagrams, {
+      timeout: 12000,
+    });
+  }
+  expect(external).toEqual([]);
+});
