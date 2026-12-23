@@ -172,3 +172,19 @@ def test_queue_discovery_respects_scope(client_as, people, payload, now):
     assert result["count"] == 1 and result["results"][0]["id"] == first.pk
     for key in ["group", "sort"]:
         assert c.get(url, {key: "unknown"}, secure=True).status_code == 400
+
+
+def test_queue_search_spans_pages(client_as, people, payload, now):
+    student = people["student"]
+    oldest = create(student, dict(payload, title="Printer offline"), now)
+    for _ in range(20):
+        create(student, payload, now)
+    c = client_as("student")
+    page = c.get("/api/tickets", {"page": 2}, secure=True).json()
+    assert page["pages"] == 2 and page["count"] == page["counts"]["all"] == 21
+    assert [row["id"] for row in page["results"]] == [oldest.pk]
+    for term in ("PRINTER", f"HD-{oldest.pk}"):
+        match = c.get("/api/tickets", {"q": term}, secure=True).json()
+        assert match["count"] == match["pages"] == 1
+        assert match["counts"]["all"] == 21
+        assert match["results"][0]["id"] == oldest.pk
